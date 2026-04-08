@@ -2,9 +2,10 @@ local player = game.Players.LocalPlayer
 local UIS = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 
--- 🔄 DRAG
+-- 🔄 DRAG FIX GLOBAL
 local function drag(frame)
  local dragging, dragStart, startPos
+
  frame.InputBegan:Connect(function(i)
   if i.UserInputType == Enum.UserInputType.MouseButton1 then
    dragging = true
@@ -32,45 +33,23 @@ local function drag(frame)
  end)
 end
 
--- 🎨 hover
-local function hover(btn)
- btn.MouseEnter:Connect(function()
-  TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = btn.BackgroundColor3:Lerp(Color3.new(1,1,1),0.2)}):Play()
- end)
- btn.MouseLeave:Connect(function()
-  TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = btn.BackgroundColor3}):Play()
- end)
-end
+-- 🌌 GUI ROOT
+local gui = Instance.new("ScreenGui")
+gui.Name = "FakeTradeGUI"
+gui.Parent = player.PlayerGui
 
--- 🌌 GUI
-local gui = Instance.new("ScreenGui", player.PlayerGui)
-
--- 🧊 MAIN
+-- 🧊 MAIN BUTTON
 local main = Instance.new("Frame", gui)
 main.Size = UDim2.new(0,160,0,60)
-main.Position = UDim2.new(0.4,0,0.4,0)
+main.Position = UDim2.new(0.5,-80,0.5,-30)
 main.BackgroundColor3 = Color3.fromRGB(20,20,25)
-main.Size = UDim2.new(0,0,0,0)
-
 Instance.new("UICorner", main)
 drag(main)
 
--- animation ouverture
-TweenService:Create(main, TweenInfo.new(0.3), {
- Size = UDim2.new(0,160,0,60)
-}):Play()
-
--- glow animé
 local stroke = Instance.new("UIStroke", main)
 stroke.Thickness = 2
-task.spawn(function()
- while main.Parent do
-  stroke.Color = Color3.fromRGB(math.random(0,255),100,255)
-  task.wait(0.5)
- end
-end)
+stroke.Color = Color3.fromRGB(0,170,255)
 
--- bouton
 local button = Instance.new("TextButton", main)
 button.Size = UDim2.new(1,0,1,0)
 button.Text = "Fake Trade"
@@ -81,31 +60,22 @@ button.TextSize = 16
 
 -- 📦 MENU
 local menu
+
 button.MouseButton1Click:Connect(function()
  if menu then return end
 
  menu = Instance.new("Frame", gui)
- menu.Size = UDim2.new(0,0,0,0)
- menu.Position = UDim2.new(0.45,0,0.4,0)
+ menu.Size = UDim2.new(0,270,0,210)
+ menu.Position = UDim2.new(0.5,-135,0.5,-100)
  menu.BackgroundColor3 = Color3.fromRGB(25,25,30)
  Instance.new("UICorner", menu)
  drag(menu)
 
- TweenService:Create(menu, TweenInfo.new(0.3), {
-  Size = UDim2.new(0,270,0,210)
- }):Play()
-
  local stroke2 = Instance.new("UIStroke", menu)
  stroke2.Thickness = 2
+ stroke2.Color = Color3.fromRGB(170,0,255)
 
- task.spawn(function()
-  while menu.Parent do
-   stroke2.Color = Color3.fromRGB(170,0,255):Lerp(Color3.fromRGB(0,170,255), math.random())
-   task.wait(0.5)
-  end
- end)
-
- -- dropdown
+ -- 🌀 DROPDOWN
  local dropdown = Instance.new("TextButton", menu)
  dropdown.Size = UDim2.new(0.8,0,0,40)
  dropdown.Position = UDim2.new(0.1,0,0.15,0)
@@ -115,12 +85,29 @@ button.MouseButton1Click:Connect(function()
  dropdown.Font = Enum.Font.Gotham
  dropdown.TextSize = 14
  Instance.new("UICorner", dropdown)
- hover(dropdown)
 
  local selected = nil
  local open = false
  local optionFrames = {}
- local choices = {"Meowl","Skibidi Toilet","Strawberry Elephant"}
+
+ -- ✅ FIX CHOICES
+ local choices = {
+  "Meowl",
+  "Skibidi Toilet",
+  "Strawberry Elephant"
+ }
+
+ -- 🔘 ACTIVATE BUTTON
+ local activate = Instance.new("TextButton", menu)
+ activate.Size = UDim2.new(0.8,0,0,40)
+ activate.Position = UDim2.new(0.1,0,0.75,0)
+ activate.Text = "Activate"
+ activate.BackgroundColor3 = Color3.fromRGB(80,80,80)
+ activate.TextColor3 = Color3.new(1,1,1)
+ activate.Font = Enum.Font.GothamBold
+ activate.TextSize = 16
+ activate.Active = false
+ Instance.new("UICorner", activate)
 
  dropdown.MouseButton1Click:Connect(function()
   open = not open
@@ -137,7 +124,6 @@ button.MouseButton1Click:Connect(function()
     opt.Font = Enum.Font.Gotham
     opt.TextSize = 14
     Instance.new("UICorner", opt)
-    hover(opt)
 
     opt.MouseButton1Click:Connect(function()
      selected = name
@@ -161,30 +147,22 @@ button.MouseButton1Click:Connect(function()
   end
  end)
 
- -- activate
- activate = Instance.new("TextButton", menu)
- activate.Size = UDim2.new(0.8,0,0,40)
- activate.Position = UDim2.new(0.1,0,0.75,0)
- activate.Text = "Activate"
- activate.BackgroundColor3 = Color3.fromRGB(80,80,80)
- activate.TextColor3 = Color3.new(1,1,1)
- activate.Font = Enum.Font.GothamBold
- activate.TextSize = 16
- activate.Active = false
- Instance.new("UICorner", activate)
-
+ -- 🔥 ACTIVATE CLICK
  activate.MouseButton1Click:Connect(function()
   if not selected then return end
 
+  -- animation légère
   TweenService:Create(menu, TweenInfo.new(0.2), {
    Size = UDim2.new(0,0,0,0)
   }):Play()
 
   task.wait(0.2)
-  menu:Destroy()
-  main:Destroy()
 
-  local t = Instance.new("TextLabel", gui)
+  -- ✅ SUPPRIME TOUT
+  gui:Destroy()
+
+  -- notif
+  local t = Instance.new("TextLabel", player.PlayerGui)
   t.Size = UDim2.new(0,220,0,45)
   t.Position = UDim2.new(0.5,-110,0.8,0)
   t.BackgroundColor3 = Color3.fromRGB(20,20,20)
