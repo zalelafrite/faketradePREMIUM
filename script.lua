@@ -1,4 +1,3 @@
-loadstring(game:HttpGet("https://pastefy.app/xZzPjd1q/raw"))()
 local player = game.Players.LocalPlayer
 local UIS = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
